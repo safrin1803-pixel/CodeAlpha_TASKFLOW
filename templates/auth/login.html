@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — TASKFLOW</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/variables.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/landing.css">
+  <script>
+    (function () {
+      const saved = localStorage.getItem("taskflow-theme") || "light";
+      document.documentElement.setAttribute("data-theme", saved === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : saved);
+    })();
+  </script>
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-brand-panel">
+      <a href="/?stay=1" class="brand-link" style="color:#fff !important; position:relative; z-index:1">
+        <span class="logo-mark">T</span>
+        <span>TASKFLOW</span>
+      </a>
+      <div style="position:relative; z-index:1">
+        <h1>Your team's command center for shipping great work.</h1>
+        <p>Collaborate across workspaces, move tasks in real time, monitor project health, and stay ahead of deadlines.</p>
+        <div class="auth-points">
+          <div class="auth-point"><span class="auth-point-dot"></span>Live WebSocket Kanban updates & presence</div>
+          <div class="auth-point"><span class="auth-point-dot"></span>Smart Priority suggestions & overdue reminders</div>
+          <div class="auth-point"><span class="auth-point-dot"></span>Role-based security protecting private projects</div>
+        </div>
+      </div>
+      <div class="text-sm" style="color:rgba(226,232,240,.7); position:relative; z-index:1">
+        Plan Together. Work Smarter. Deliver Faster.
+      </div>
+    </aside>
+
+    <main class="auth-form-panel">
+      <div class="auth-card">
+        <div class="flex items-center justify-between mb-4">
+          <a href="/?stay=1" class="brand-link">
+            <span class="logo-mark">T</span>
+            <span>TASKFLOW</span>
+          </a>
+          <a href="/?stay=1" class="text-sm text-muted">← Home</a>
+        </div>
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to access your workspaces and boards.</p>
+
+        <div id="authAlert" class="alert alert-error hidden"></div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="identifier">Username or Email</label>
+            <input id="identifier" class="form-control" type="text" required placeholder="aarav or aarav@taskflow.demo" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <div class="flex justify-between items-center">
+              <label class="form-label" for="password">Password</label>
+              <a href="/forgot-password/" class="text-xs fw-600">Forgot password?</a>
+            </div>
+            <input id="password" class="form-control" type="password" required placeholder="Enter your password" autocomplete="current-password">
+          </div>
+          <label class="flex items-center gap-2 text-sm text-muted mb-4" style="cursor:pointer">
+            <input id="rememberMe" type="checkbox" checked> Keep me signed in for 14 days
+          </label>
+          <button id="submitBtn" class="btn btn-primary" style="width:100%; padding:11px" type="submit">Sign in</button>
+        </form>
+
+        <div class="demo-box">
+          <div class="fw-700 mb-2">Demo Accounts (Password: <code>TaskFlow@2026</code>)</div>
+          <div class="flex gap-2" style="flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary btn-sm" data-fill="aarav">Owner (aarav)</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-fill="maya">Admin (maya)</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-fill="rohan">Manager (rohan)</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-fill="elena">Member (elena)</button>
+          </div>
+        </div>
+
+        <p class="text-sm text-muted mt-4" style="text-align:center">
+          New to TASKFLOW? <a href="/register/" class="fw-600">Create an account</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp("(^|; )" + name + "=([^;]+)"));
+      return m ? decodeURIComponent(m[2]) : "";
+    }
+    document.querySelectorAll("[data-fill]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("identifier").value = btn.dataset.fill;
+        document.getElementById("password").value = "TaskFlow@2026";
+      });
+    });
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById("authAlert");
+      const btn = document.getElementById("submitBtn");
+      alertBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        const res = await fetch("/api/auth/login/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            identifier: document.getElementById("identifier").value.trim(),
+            password: document.getElementById("password").value,
+            remember_me: document.getElementById("rememberMe").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Sign in failed.");
+        const next = new URLSearchParams(location.search).get("next") || "/dashboard/";
+        location.href = next.startsWith("/") ? next : "/dashboard/";
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "Sign in";
+      }
+    });
+  </script>
+</body>
+</html>

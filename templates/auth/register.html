@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — TASKFLOW</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/variables.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/landing.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-brand-panel">
+      <a href="/?stay=1" class="brand-link" style="color:#fff !important; position:relative; z-index:1">
+        <span class="logo-mark">T</span>
+        <span>TASKFLOW</span>
+      </a>
+      <div style="position:relative; z-index:1">
+        <h1>Launch your first collaborative workspace in seconds.</h1>
+        <p>Create group projects from reusable templates, assign tasks, track deadlines, and stay synchronized in real time.</p>
+      </div>
+      <div class="text-sm" style="color:rgba(226,232,240,.7); position:relative; z-index:1">
+        Plan Together. Work Smarter. Deliver Faster.
+      </div>
+    </aside>
+
+    <main class="auth-form-panel">
+      <div class="auth-card" style="max-width:480px">
+        <div class="flex items-center justify-between mb-4">
+          <a href="/?stay=1" class="brand-link">
+            <span class="logo-mark">T</span>
+            <span>TASKFLOW</span>
+          </a>
+          <a href="/login/" class="text-sm fw-600">Sign in →</a>
+        </div>
+        <h2>Create your account</h2>
+        <p class="subtitle">Start managing projects with your team today.</p>
+
+        <div id="authAlert" class="alert alert-error hidden"></div>
+
+        <form id="registerForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="firstName">First name</label>
+              <input id="firstName" class="form-control" type="text" required placeholder="Alex">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lastName">Last name</label>
+              <input id="lastName" class="form-control" type="text" required placeholder="Morgan">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input id="username" class="form-control" type="text" required placeholder="alexmorgan" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Work email</label>
+            <input id="email" class="form-control" type="email" required placeholder="alex@company.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobTitle">Job title (optional)</label>
+            <input id="jobTitle" class="form-control" type="text" placeholder="Product Engineer">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <input id="password" class="form-control" type="password" required minlength="8" placeholder="Min 8 characters">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="passwordConfirm">Confirm password</label>
+              <input id="passwordConfirm" class="form-control" type="password" required minlength="8" placeholder="Repeat password">
+            </div>
+          </div>
+          <button id="submitBtn" class="btn btn-primary" style="width:100%; padding:11px" type="submit">Create Account</button>
+        </form>
+
+        <p class="text-sm text-muted mt-4" style="text-align:center">
+          Already have an account? <a href="/login/" class="fw-600">Sign in</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp("(^|; )" + name + "=([^;]+)"));
+      return m ? decodeURIComponent(m[2]) : "";
+    }
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById("authAlert");
+      const btn = document.getElementById("submitBtn");
+      alertBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+      try {
+        const res = await fetch("/api/auth/register/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            first_name: document.getElementById("firstName").value.trim(),
+            last_name: document.getElementById("lastName").value.trim(),
+            username: document.getElementById("username").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            job_title: document.getElementById("jobTitle").value.trim(),
+            password: document.getElementById("password").value,
+            password_confirm: document.getElementById("passwordConfirm").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Registration failed.");
+        location.href = "/dashboard/";
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    });
+  </script>
+</body>
+</html>
