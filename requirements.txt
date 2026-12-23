@@ -1,0 +1,12 @@
+Django>=5.2
+djangorestframework>=3.16
+django-cors-headers>=4.7
+channels>=4.2
+daphne>=4.1
+psycopg[binary]>=3.2
+Pillow>=11.0
+python-dotenv>=1.1
+# Optional production Redis channel layer:
+# channels-redis>=4.2
+# Optional production WSGI/static helpers:
+# whitenoise>=6.8
